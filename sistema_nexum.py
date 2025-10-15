@@ -5,25 +5,37 @@ import pandas as pd
 # Criar janela principal
 janela = tk.Tk()
 janela.title("Sistema de Cadastro de Alunos")
-janela.geometry("650x450")
+janela.geometry("700x500")
 
 # DataFrame para armazenar dados
-dados = pd.DataFrame(columns=["Nome", "Idade", "Curso", "Nota Final"])
+dados = pd.DataFrame(columns=["Nome", "Idade", "Curso", "Nota 1", "Nota 2", "Nota 3", "Média Final"])
 
 # Função para cadastrar aluno
 def cadastrar():
     nome = entrada_nome.get()
     idade = entrada_idade.get()
     curso = entrada_curso.get()
-    nota = entrada_nota.get()
+    nota1 = entrada_nota1.get()
+    nota2 = entrada_nota2.get()
+    nota3 = entrada_nota3.get()
 
-    if not nome or not idade or not curso or not nota:
+    # Verifica se todos os campos foram preenchidos
+    if not nome or not idade or not curso or not nota1 or not nota2 or not nota3:
         messagebox.showwarning("Atenção", "Preencha todos os campos!")
         return
 
+    try:
+        nota1 = float(nota1)
+        nota2 = float(nota2)
+        nota3 = float(nota3)
+        media = round((nota1 + nota2 + nota3) / 3, 2)
+    except ValueError:
+        messagebox.showerror("Erro", "As notas devem ser números!")
+        return
+
     global dados
-    novo = pd.DataFrame([[nome, idade, curso, float(nota)]],
-                        columns=["Nome", "Idade", "Curso", "Nota Final"])
+    novo = pd.DataFrame([[nome, idade, curso, nota1, nota2, nota3, media]],
+                        columns=["Nome", "Idade", "Curso", "Nota 1", "Nota 2", "Nota 3", "Média Final"])
     dados = pd.concat([dados, novo], ignore_index=True)
     atualizar_tabela()
     limpar_campos()
@@ -40,7 +52,9 @@ def limpar_campos():
     entrada_nome.delete(0, tk.END)
     entrada_idade.delete(0, tk.END)
     entrada_curso.delete(0, tk.END)
-    entrada_nota.delete(0, tk.END)
+    entrada_nota1.delete(0, tk.END)
+    entrada_nota2.delete(0, tk.END)
+    entrada_nota3.delete(0, tk.END)
 
 # Salvar dados em CSV
 def salvar_csv():
@@ -71,9 +85,9 @@ def filtrar_exportar():
     except ValueError:
         messagebox.showwarning("Erro", "Digite um valor numérico para a média.")
         return
-    filtrados = dados[dados["Nota Final"] >= media]
+    filtrados = dados[dados["Média Final"] >= media]
     if filtrados.empty:
-        messagebox.showinfo("Aviso", "Nenhum aluno com nota acima da média.")
+        messagebox.showinfo("Aviso", "Nenhum aluno com média acima do valor informado.")
         return
     caminho = filedialog.asksaveasfilename(defaultextension=".csv",
                                            filetypes=[("CSV Files", "*.csv")])
@@ -97,11 +111,19 @@ tk.Label(frame_form, text="Curso:").grid(row=2, column=0)
 entrada_curso = tk.Entry(frame_form)
 entrada_curso.grid(row=2, column=1)
 
-tk.Label(frame_form, text="Nota Final:").grid(row=3, column=0)
-entrada_nota = tk.Entry(frame_form)
-entrada_nota.grid(row=3, column=1)
+tk.Label(frame_form, text="Nota 1:").grid(row=3, column=0)
+entrada_nota1 = tk.Entry(frame_form)
+entrada_nota1.grid(row=3, column=1)
 
-tk.Button(frame_form, text="Cadastrar", command=cadastrar).grid(row=4, column=0, columnspan=2, pady=5)
+tk.Label(frame_form, text="Nota 2:").grid(row=4, column=0)
+entrada_nota2 = tk.Entry(frame_form)
+entrada_nota2.grid(row=4, column=1)
+
+tk.Label(frame_form, text="Nota 3:").grid(row=5, column=0)
+entrada_nota3 = tk.Entry(frame_form)
+entrada_nota3.grid(row=5, column=1)
+
+tk.Button(frame_form, text="Cadastrar", command=cadastrar).grid(row=6, column=0, columnspan=2, pady=5)
 
 frame_botoes = tk.Frame(janela)
 frame_botoes.pack()
@@ -115,10 +137,12 @@ entrada_media.grid(row=1, column=1)
 tk.Button(frame_botoes, text="Exportar Relatório", command=filtrar_exportar).grid(row=1, column=2, padx=5)
 
 # Tabela
-colunas = ["Nome", "Idade", "Curso", "Nota Final"]
+colunas = ["Nome", "Idade", "Curso", "Nota 1", "Nota 2", "Nota 3", "Média Final"]
 tabela = ttk.Treeview(janela, columns=colunas, show="headings")
+
 for col in colunas:
     tabela.heading(col, text=col)
+
 tabela.pack(expand=True, fill="both", pady=10)
 
 # Iniciar o programa
